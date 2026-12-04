@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Epidemic Sound SDR Plan</title>
+<meta name="description" content="Calvin Leo Anchan's plan for his first 90 days as an enterprise SDR at Epidemic Sound, London.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500&family=Mrs+Saint+Delafield&display=swap">
+<style>
+/* VOICE: confident, short, a bit of swagger, like a good first call.
+   IDEA: the 90 days as a track in a soundtracking editor: waveform, playhead, sections.
+   PICTURE: a 13-week waveform coloured by month, with a playhead you drag.
+   COLOUR and TYPE: epidemicsound.com look: night #121418 in both themes, white ink, lime spark #e3f25c, Newsreader 500 for Sebenta, Inter body, pill buttons.
+   LAYOUT: one column to 1040px, waveform under the header, tools as dark cards. */
+:root{color-scheme:dark;--bg:#121418;--card:#1b1e24;--card2:#23272f;--ink:#ffffff;--muted:#a6adb9;--line:#2e333c;--spark:#e3f25c;--m1:#5b6476;--m2:#9aa6ff;--m3:#e3f25c;
+  --sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;--serif:"Newsreader",Georgia,"Times New Roman",serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 var(--sans);overflow-x:clip;
+  padding:24px max(16px,env(safe-area-inset-right,0px)) 72px max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:64px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;margin:0;text-wrap:balance;line-height:1.05}
+h1{font-size:clamp(38px,6.4vw,60px);letter-spacing:-.01em}
+h2{font-size:clamp(28px,4vw,40px)}
+h3{font-size:24px}
+p{margin:0;max-width:66ch}
+.muted{color:var(--muted)}
+.label{font-size:14px;font-weight:500;color:var(--spark)}
+section{display:flex;flex-direction:column;gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px}
+header{display:flex;flex-direction:column;gap:18px;padding-top:12px}
+.lead{font-size:19px;color:#dfe3ea}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.cta{display:inline-flex;align-items:center;min-height:44px;background:var(--ink);color:#000;border-radius:10000px;padding:10px 22px;font-weight:600;font-size:15px;text-decoration:none}
+.ghost{display:inline-flex;align-items:center;min-height:44px;background:rgba(255,255,255,.08);color:var(--ink);border-radius:10000px;padding:10px 22px;font-weight:500;font-size:15px;text-decoration:none}
+.by{color:var(--muted);font-size:14px}
+
+.track{display:flex;flex-direction:column;gap:16px}
+.track-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.time{font-family:var(--serif);font-size:34px;font-variant-numeric:tabular-nums}
+.wave{position:relative;height:150px;border-radius:14px;background:#0d0f12;overflow:hidden;cursor:pointer;touch-action:none}
+.wave svg{position:absolute;inset:0;width:100%;height:100%}
+.secs{display:grid;grid-template-columns:4fr 5fr 4fr;font-size:13px;color:var(--muted)}
+.secs span{border-left:1px solid var(--line);padding-left:8px}
+input[type=range]{width:100%;accent-color:var(--spark);height:28px}
+.now{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.now>div{background:var(--card2);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.bars{display:flex;flex-direction:column;gap:6px;font-size:14px}
+.bar{display:grid;grid-template-columns:150px minmax(0,1fr) 40px;gap:10px;align-items:center}
+.bar i{display:block;height:10px;border-radius:9px;background:var(--c);transition:width .3s ease}
+.bar b{font-weight:500;text-align:right;font-variant-numeric:tabular-nums}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pill{min-height:44px;border:0;background:rgba(255,255,255,.08);color:var(--ink);border-radius:10000px;padding:10px 18px;font:inherit;font-size:15px;font-weight:500;cursor:pointer}
+.pill[aria-pressed=true]{background:var(--ink);color:#000}
+.pill:focus-visible,input:focus-visible,.cta:focus-visible,.ghost:focus-visible,.copy:focus-visible,.wave:focus-visible{outline:2px solid var(--spark);outline-offset:2px}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:4px}
+.stat b{font-family:var(--serif);font-weight:500;font-size:clamp(40px,6vw,52px);line-height:1}
+.stat span{font-size:14px;color:var(--muted)}
+
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.map .card{display:flex;flex-direction:column;gap:8px}
+.map b{font-size:18px;font-weight:600}
+.src{font-size:13px;color:var(--muted)}
+
+.call{display:flex;flex-direction:column;gap:16px}
+.tag{align-self:flex-start;font-size:13px;font-weight:600;border-radius:10000px;padding:4px 12px;background:var(--spark);color:#000}
+.opener{font-family:var(--serif);font-size:22px;line-height:1.35}
+.qs{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.qual{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.qual label{display:flex;gap:10px;align-items:flex-start;background:var(--card2);border-radius:14px;padding:12px;cursor:pointer;font-size:14px;color:var(--muted)}
+.qual label b{display:block;font-size:16px;color:var(--ink);font-weight:600}
+.qual input{margin-top:4px;width:18px;height:18px;accent-color:var(--spark)}
+.verdict{font-size:15px;font-weight:500;padding:12px 16px;border-radius:14px;background:var(--card2)}
+.verdict.go{background:var(--spark);color:#000}
+
+.stack-ai{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;counter-reset:s}
+.stack-ai .card{display:flex;flex-direction:column;gap:6px}
+.stack-ai b{font-size:17px;font-weight:600}
+
+.phases{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px}
+.phase{display:flex;flex-direction:column;gap:12px}
+.phase .dot{width:14px;height:14px;border-radius:50%;background:var(--c)}
+.phase ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:15px;color:#dfe3ea}
+.check{margin-top:auto;font-size:14px;background:var(--card2);border-radius:12px;padding:10px 12px;color:var(--muted)}
+.check b{display:block;color:var(--ink);font-weight:600}
+
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--muted);font-weight:500}
+td:last-child{color:var(--muted)}
+
+.why{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.why .card{display:flex;flex-direction:column;gap:6px}
+.why b{font-size:18px;font-weight:600}
+.honest{border:1px solid var(--spark);border-radius:20px;padding:26px;display:flex;flex-direction:column;gap:10px}
+
+footer{display:flex;flex-direction:column;gap:20px}
+.copy{display:inline-flex;gap:8px;align-items:center;min-height:44px;border:0;background:rgba(255,255,255,.08);color:var(--ink);border-radius:10000px;padding:8px 18px;font:inherit;font-size:15px;cursor:pointer}
+.copy small{font-size:13px;color:var(--muted)}
+.sign{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.sign .name{font-family:"Mrs Saint Delafield","Snell Roundhand","Brush Script MT",cursive;font-size:clamp(56px,12vw,86px);line-height:1;transform:rotate(-4deg);color:var(--spark)}
+.sign .role{font-size:14px;color:var(--muted);border-top:1px solid var(--line);padding-top:6px}
+a{color:var(--spark)}
+@media(max-width:600px){.why{grid-template-columns:1fr}.bar{grid-template-columns:110px minmax(0,1fr) 36px}table{font-size:13px}
+ .stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--muted)}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <span class="label">90-day plan · Enterprise SDR · London</span>
+  <h1>How I'd get Epidemic Sound into the UK's biggest content teams</h1>
+  <p class="lead">Big UK brands, broadcasters and agencies now publish video every day, and every video needs music that's cleared everywhere it goes. Here's how I'd learn that buyer, open the first conversation, and hand your Account Executives meetings they're glad to take.</p>
+  <div class="row"><a class="cta" href="#call">See how I'd run a first call</a><a class="ghost" href="#ai">My AI prospecting setup</a></div>
+  <p class="by">Calvin Leo Anchan · December 2026</p>
+</header>
+
+<section aria-labelledby="t-track">
+  <h2 id="t-track">Play through the 90 days</h2>
+  <p class="muted">Drag the playhead, or tap the waveform. Each bar is a week. The louder it gets, the more of my day is live outbound.</p>
+  <div class="card track">
+    <div class="track-top"><span class="time" id="wk">Week 1</span><span class="label" id="ph">Month 1 · Learn the buyer</span></div>
+    <div class="wave" id="wave" tabindex="0" role="slider" aria-label="Week of the 90 days" aria-valuemin="1" aria-valuemax="13" aria-valuenow="1"><svg id="svg" aria-hidden="true"></svg></div>
+    <div class="secs"><span>Month 1 · Learn the buyer</span><span>Month 2 · Live outbound</span><span>Month 3 · Consistency</span></div>
+    <input type="range" id="slider" min="1" max="13" value="1" aria-label="Week of the 90 days, slider">
+    <div class="now">
+      <div><span class="label">This week</span><p id="now"></p></div>
+      <div><span class="label">Where my time goes</span><div class="bars" id="bars"></div></div>
+    </div>
+    <div class="pills">
+      <button class="pill" type="button" data-w="4">Day 30 review</button>
+      <button class="pill" type="button" data-w="9">Day 60 review</button>
+      <button class="pill" type="button" data-w="13">Day 90 review</button>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>What I bring on day one</h2>
+  <div class="stats">
+    <div class="stat"><b>50+</b><span>cold calls a day to senior decision-makers in my last sales role</span></div>
+    <div class="stat"><b>170</b><span>businesses I contacted for my own AI company, by phone, email and LinkedIn</span></div>
+    <div class="stat"><b>37</b><span>replies</span></div>
+    <div class="stat"><b>10</b><span>paying clients in two months, every call and close my own</span></div>
+  </div>
+</section>
+
+<section>
+  <h2>Who feels the problem</h2>
+  <p class="muted">My read from the outside, built from your business page and customer stories. Month one is for finding out where it's wrong.</p>
+  <div class="map">
+    <div class="card"><span class="label">Retail and consumer brands</span><b>Content every single day</b><p class="muted">Social teams shipping video at volume, across many channels and creators. M&amp;S doubled its content output.</p></div>
+    <div class="card"><span class="label">Broadcasters and production</span><b>Cue sheets that eat the week</b><p class="muted">20+ hours of cue sheets per broadcast without Epidemic, and post-production running three times slower.</p></div>
+    <div class="card"><span class="label">Agencies</span><b>Music cleared for client work</b><p class="muted">Many clients, many channels, one licence question on every brief. Rare Beauty cut its soundtracking time in half.</p></div>
+    <div class="card"><span class="label">Legal and brand protection</span><b>Claims and takedowns</b><p class="muted">Content protected across channels and URLs at scale, and a clear view of what's already been published.</p></div>
+  </div>
+  <p class="src">Figures as published on epidemicsound.com/business, December 2026.</p>
+</section>
+
+<section id="call">
+  <h2>How I would run a first call</h2>
+  <p class="muted">Pick who picks up. You'll see my opener and the next three questions. Tick what you hear, and the check tells you whether it's a meeting for the AE, or a polite thank-you and a call-back date.</p>
+  <div class="card call">
+    <div class="pills" id="personas"></div>
+    <span class="tag" id="tag"></span>
+    <p class="opener" id="opener"></p>
+    <ol class="qs" id="qs"></ol>
+    <div class="qual" id="qual"></div>
+    <div class="verdict" id="verdict" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="ai">
+  <h2>My AI prospecting setup</h2>
+  <p class="muted">Your ad asks for someone who already uses AI to automate prospecting. I do. Here's what I'd set up in weeks two and three, inside your tools and data rules, and checked by me before anything goes out.</p>
+  <div class="stack-ai">
+    <div class="card"><span class="label">Find</span><b>Signals, not lists</b><p class="muted">A signal finder like the one I built with Claude: new campaigns, rebrands, new heads of social or content, funding. It ranks accounts by why-now.</p></div>
+    <div class="card"><span class="label">Map</span><b>Every buyer in the account</b><p class="muted">Sales Navigator and Apollo for the people, Claude for a one-page brief on each: what they publish, on which channels, and how often.</p></div>
+    <div class="card"><span class="label">Write</span><b>First lines I'd sign</b><p class="muted">Claude drafts a first line from facts in the brief only. I rewrite it in my voice. No generic sequences.</p></div>
+    <div class="card"><span class="label">Log</span><b>Salesforce the same day</b><p class="muted">Every touch and outcome logged, so the AE and CSM see the whole story. I'd learn Outreach in week one.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>The three months</h2>
+  <div class="phases">
+    <div class="card phase" style="--c:var(--m1)">
+      <span class="dot"></span><span class="label">Month 1</span><h3>Learn the buyer</h3>
+      <ul>
+        <li>Learn the catalogue, the licence and the Enterprise plan well enough to explain them in one breath.</li>
+        <li>Shadow AEs and CSMs; listen to won and lost calls and note what the first thirty seconds sound like.</li>
+        <li>Build my UK account list with the team and set up the AI research workflow.</li>
+        <li>Role-play every day, then my first live calls when my manager says I'm ready.</li>
+      </ul>
+      <div class="check"><b>Day 30 check-in</b>Messaging signed off, account list agreed, first live conversations done.</div>
+    </div>
+    <div class="card phase" style="--c:var(--m2)">
+      <span class="dot"></span><span class="label">Month 2</span><h3>Live outbound</h3>
+      <ul>
+        <li>Calls, email and LinkedIn every day on a set cadence.</li>
+        <li>Qualify inbound leads fast, the same day they come in.</li>
+        <li>Book my first discovery meetings, each with notes on the problem, the channels and why now.</li>
+        <li>One change per call review, checked on the next call.</li>
+      </ul>
+      <div class="check"><b>Day 60 check-in</b>Judged on conversation quality and first meetings the AEs agree are qualified.</div>
+    </div>
+    <div class="card phase" style="--c:var(--m3)">
+      <span class="dot"></span><span class="label">Month 3</span><h3>Consistency</h3>
+      <ul>
+        <li>Full activity level, meetings booked every week.</li>
+        <li>Know my numbers daily and fix the weakest one first.</li>
+        <li>Build UK messaging by vertical with the AEs: retail, media, agencies.</li>
+        <li>Share the AI research workflow with the team if it's earning its keep.</li>
+      </ul>
+      <div class="check"><b>Day 90 check-in</b>On the ramp target the team sets, nearly every meeting qualified.</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>How we would measure it</h2>
+  <p class="muted">Your targets, not mine. I'd track these every day and go through them every week.</p>
+  <div class="card">
+    <table class="stack">
+      <thead><tr><th>Question</th><th>What I'd track</th><th>Why it matters</th></tr></thead>
+      <tbody>
+        <tr><td>Am I reaching the right people?</td><td>Connects with heads of content, social, production and brand</td><td>The people who feel it and can decide</td></tr>
+        <tr><td>Is the outreach landing?</td><td>Reply rate by channel and by vertical</td><td>Shows which message to keep</td></tr>
+        <tr><td>Are conversations becoming meetings?</td><td>Discovery meetings booked per conversation</td><td>Pipeline for the AEs</td></tr>
+        <tr><td>Are the meetings worth it?</td><td>Meetings the AE accepts as qualified</td><td>The number that matters most</td></tr>
+        <tr><td>Is inbound handled fast?</td><td>Time from inbound lead to first contact</td><td>Interest goes cold quickly</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2>Why I can do this</h2>
+  <div class="why">
+    <div class="card"><b>I'm fine with "no"</b><p class="muted">For Frontman AI, my own AI receptionist, I contacted 170 businesses and won 10 paying clients in two months.</p></div>
+    <div class="card"><b>I've called senior people cold</b><p class="muted">50+ calls a day to senior decision-makers in India, Qatar, Saudi Arabia and Dubai, closing five B2B deals in two months.</p></div>
+    <div class="card"><b>I work with AI every day</b><p class="muted">I built and sell an AI product on Claude and Vapi, built a Claude and Apollo research tool, and work with Claude Code, Skills and MCP.</p></div>
+    <div class="card"><b>I make content too</b><p class="muted">TEDx marketing campaigns, and I built yourfrontman.com and my portfolio myself. I know why a brand cares how its video sounds.</p></div>
+  </div>
+</section>
+
+<div class="honest">
+  <span class="label">Being straight with you</span>
+  <p>I haven't sold to enterprise media buyers yet, and I haven't used Outreach. Everything on this page about your buyers is from the outside, and I expect month one to correct some of it. I'm based in Birmingham and open to working from the London office. Judge me on the Day 30 review.</p>
+</div>
+
+<footer>
+  <p>Happy to walk through any of this, or rewrite it after hearing how the UK team works today.</p>
+  <div class="row">
+    <button class="copy" type="button" data-copy="calvinleo663@gmail.com">calvinleo663@gmail.com <small>copy</small></button>
+    <button class="copy" type="button" data-copy="07438 654126">07438 654126 <small>copy</small></button>
+    <a class="ghost" href="https://calvinportfoli0.netlify.app/">Portfolio</a>
+  </div>
+  <div class="sign"><span class="name">Calvin Leo</span><span class="role">Calvin Leo Anchan · SDR candidate, Epidemic Sound</span></div>
+</footer>
+
+</div>
+<script>
+{
+const CATS=[{n:'Learning and role-play',c:'#5b6476'},{n:'Research and AI setup',c:'#9aa6ff'},{n:'Live outbound',c:'#e3f25c'},{n:'Reviews and handovers',c:'#ffffff'}];
+const SPLIT=[[70,30,0,0],[50,40,0,10],[35,30,20,15],[25,25,35,15],[15,20,50,15],[10,15,60,15],[10,15,60,15],[5,15,65,15],[5,10,70,15],[5,10,70,15],[5,10,75,10],[5,10,75,10],[5,10,70,15]];
+const NOW=['Laptop and tools set up. Learn the catalogue, the licence and the Enterprise plan. Start shadowing AEs and CSMs.',
+ 'Listen to won and lost calls. Build the UK account list with the team. Start the AI research workflow.',
+ 'Role-play every day. Messaging reviewed by my manager. First live calls when I am ready.',
+ 'Day 30 review: messaging signed off, account list agreed, first live conversations done.',
+ 'Calls, email and LinkedIn every day on a set cadence. Inbound leads answered the same day.',
+ 'One change per call review, checked on the next call.',
+ 'First discovery meetings booked, with notes on the problem, the channels and why now.',
+ 'Handover notes checked with the AE. Fixing whatever they say was missing.',
+ 'Day 60 review: conversation quality and first qualified meetings.',
+ 'Full activity level. Meetings booked every week.',
+ 'Acting on my weakest number first.',
+ 'UK messaging by vertical with the AEs: retail, media, agencies.',
+ 'Day 90 review: on the ramp target, nearly every meeting qualified.'];
+const s=document.getElementById('slider'),wave=document.getElementById('wave'),svg=document.getElementById('svg');
+const col=w=>w<=4?'var(--m1)':w<=9?'var(--m2)':'var(--m3)';
+const amp=[];for(let i=0;i<104;i++){amp.push(.35+.65*Math.abs(Math.sin(i*1.7)*Math.cos(i*.37)))}
+function drawWave(){const W=wave.clientWidth,H=wave.clientHeight,n=amp.length,bw=W/n,cur=+s.value;let out='';
+ for(let i=0;i<n;i++){const wk=Math.floor(i/8)+1,live=SPLIT[wk-1][2]/100,h=Math.max(6,(H-28)*amp[i]*(.25+.75*live+.15));
+  const x=i*bw+1,y=(H-h)/2;out+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(1,bw-2).toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${col(wk)}" opacity="${wk<=cur?1:.3}"/>`}
+ const px=Math.min(W-2,cur/13*W);out+=`<rect x="${(px-1).toFixed(1)}" y="0" width="2" height="${H}" fill="#fff"/><circle cx="${px.toFixed(1)}" cy="8" r="6" fill="#fff"/>`;
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=out}
+const bars=document.getElementById('bars');
+bars.innerHTML=CATS.map((c,i)=>`<div class="bar"><span>${c.n}</span><i style="--c:${c.c}" id="b${i}"></i><b id="v${i}"></b></div>`).join('');
+function draw(){const w=+s.value,v=SPLIT[w-1];
+ document.getElementById('wk').textContent='Week '+w;
+ document.getElementById('ph').textContent=w<=4?'Month 1 · Learn the buyer':w<=9?'Month 2 · Live outbound':'Month 3 · Consistency';
+ document.getElementById('now').textContent=NOW[w-1];
+ v.forEach((x,i)=>{document.getElementById('b'+i).style.width=x+'%';document.getElementById('v'+i).textContent=x+'%'});
+ wave.setAttribute('aria-valuenow',w);
+ document.querySelectorAll('[data-w]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.w===w));drawWave()}
+s.addEventListener('input',draw);
+function fromX(e){const r=wave.getBoundingClientRect();s.value=Math.min(13,Math.max(1,Math.ceil((e.clientX-r.left)/r.width*13)));draw()}
+let drag=false;wave.addEventListener('pointerdown',e=>{drag=true;fromX(e)});addEventListener('pointermove',e=>{if(drag)fromX(e)});addEventListener('pointerup',()=>drag=false);
+wave.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){s.value=Math.min(13,Math.max(1,+s.value+(e.key==='ArrowRight'?1:-1)));draw();e.preventDefault()}});
+document.querySelectorAll('[data-w]').forEach(b=>b.addEventListener('click',()=>{s.value=b.dataset.w;draw()}));
+const waveRO=new ResizeObserver(drawWave);waveRO.observe(wave);draw();
+
+const P={
+ 'Head of Social, retail brand':{t:'Volume',o:'"Hi, it\'s Calvin from Epidemic Sound. Quick one: how many videos does your team put out in a week, and where does the music come from?"',
+  q:['Which channels and creators does that music need to be cleared for?','When did a video last get muted, claimed or pulled?','Who signs off a new music tool: you, brand, or legal?']},
+ 'Head of Post-Production, broadcaster':{t:'Cue sheets',o:'"Hi, it\'s Calvin from Epidemic Sound. I\'ll be quick: how long does your team spend on cue sheets for one broadcast?"',
+  q:['What does that cost you in editor hours each month?','How do you clear music for streaming and VOD today?','What\'s coming up in the next quarter that makes it worse?']},
+ 'Agency MD':{t:'Client work',o:'"Hi, it\'s Calvin from Epidemic Sound. One question: when a client brief needs music, how long until it\'s cleared for every channel that client uses?"',
+  q:['How many client accounts publish video every month?','Who carries the risk if a track gets claimed?','Is that decided per client, or once for the agency?']},
+ '"Just send me an email"':{t:'Objection',o:'"Happy to. So it\'s useful and not a brochure: what\'s the one thing about music on your videos that slows your team down?"',
+  q:['Is that on one channel or across all of them?','If it was fixed, who would notice first?','Can I send it and call you Thursday to hear what you think?']}};
+const Q=[{k:'n',t:'Real problem',d:'Time, cost or risk around music'},{k:'s',t:'Enterprise scale',d:'Many channels, creators or clients'},{k:'t',t:'Why now',d:'A launch, a claim, a renewal'},{k:'a',t:'Can decide',d:'Talking to them, or I know who'}];
+let who=Object.keys(P)[0];const ticked=new Set();
+const pe=document.getElementById('personas'),qe=document.getElementById('qual');
+pe.innerHTML=Object.keys(P).map((k,i)=>`<button class="pill" type="button" data-p="${i}">${k}</button>`).join('');
+pe.querySelectorAll('.pill').forEach(b=>b.addEventListener('click',()=>{who=Object.keys(P)[+b.dataset.p];ticked.clear();call()}));
+qe.innerHTML=Q.map(x=>`<label><input type="checkbox" data-k="${x.k}"><span><b>${x.t}</b>${x.d}</span></label>`).join('');
+qe.querySelectorAll('input').forEach(i=>i.addEventListener('change',()=>{i.checked?ticked.add(i.dataset.k):ticked.delete(i.dataset.k);verdict()}));
+function verdict(){const v=document.getElementById('verdict'),n=ticked.size;v.className='verdict'+(n===4?' go':'');
+ v.textContent=n===0?'Tick what you hear on the call.':
+ !ticked.has('n')?'No real problem yet. Ask the next question before anything else. If there isn\'t one, thank them and move on.':
+ n===4?'Problem, scale, why now and a decision-maker. Book the discovery meeting and write notes so the AE starts where I left off.':
+ n===3?'Close. Find the missing piece before booking, so the AE gets a meeting worth having.':
+ 'There\'s a problem, but not enough yet. Log it in Salesforce with a reason and a date to call back.'}
+function call(){pe.querySelectorAll('.pill').forEach(b=>b.setAttribute('aria-pressed',Object.keys(P)[+b.dataset.p]===who));
+ document.getElementById('tag').textContent=P[who].t;document.getElementById('opener').textContent=P[who].o;
+ document.getElementById('qs').innerHTML=P[who].q.map(q=>`<li>${q}</li>`).join('');
+ qe.querySelectorAll('input').forEach(i=>i.checked=ticked.has(i.dataset.k));verdict()}
+call();
+document.querySelectorAll('.stack td:not([data-l])').forEach(c=>{c.dataset.l=c.closest('table').rows[0].cells[c.cellIndex].textContent});
+document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',async()=>{const sm=b.querySelector('small');
+ try{await navigator.clipboard.writeText(b.dataset.copy);sm.textContent='copied'}catch(e){sm.textContent='select to copy'}setTimeout(()=>sm.textContent='copy',1500)}));
+}
+</script>
+</body>
+</html>
